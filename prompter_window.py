@@ -313,7 +313,8 @@ class PrompterWindow(QMainWindow):
         # Same for header bar widgets
         for w in [self.brand_btn, self.btn_lang_toggle, self.stealth_badge,
                    self.click_through_badge, self.btn_top_banner,
-                   self.btn_editor, self.btn_pin, self.btn_min, self.btn_close]:
+                   self.btn_editor, self.btn_restore_size, self.btn_pin,
+                   self.btn_min, self.btn_max, self.btn_close]:
             w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         self.card_layout.addWidget(self.header_bar)
@@ -520,6 +521,8 @@ class PrompterWindow(QMainWindow):
         """Return to a usable, centered size even when resize controls were hidden."""
         self.is_top_banner_mode = False
         self.btn_top_banner.setText(I18nManager.t("top_banner_btn"))
+
+        # Restore normal window state first
         self.showNormal()
 
         screen = QGuiApplication.screenAt(self.frameGeometry().center()) or QGuiApplication.primaryScreen()
@@ -529,8 +532,15 @@ class PrompterWindow(QMainWindow):
         x = available.x() + max(0, (available.width() - width) // 2)
         y = available.y() + max(0, (available.height() - height) // 2)
         self.setGeometry(x, y, width, height)
+
         self.btn_max.setText("🗖")
         self.btn_max.setToolTip(I18nManager.t("btn_max_tip"))
+
+        # Re-show and bring to front
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.apply_stealth_mode(self.is_stealth_active)
 
     def toggle_maximize_restore(self):
         """Toggle full screen / normal prompter size."""
