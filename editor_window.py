@@ -26,6 +26,7 @@ class EditorWindow(QWidget):
     def __init__(self, voice_engine: VoiceEngine, parent=None):
         super().__init__(parent)
         self.voice_engine = voice_engine
+        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         self.resize(740, 660)
         
         self.setStyleSheet("""
