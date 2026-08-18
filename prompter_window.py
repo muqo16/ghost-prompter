@@ -273,6 +273,15 @@ class PrompterWindow(QMainWindow):
         self.opacity_slider.setFixedWidth(70)
         self.opacity_slider.valueChanged.connect(self._on_opacity_change)
 
+        self.speed_lbl = QLabel(self.bottom_bar)
+        self.speed_slider = QSlider(Qt.Orientation.Horizontal, self.bottom_bar)
+        self.speed_slider.setRange(1, 20)
+        self.speed_slider.setValue(6)
+        self.speed_slider.setFixedWidth(70)
+        self.speed_slider.valueChanged.connect(self._on_speed_change)
+        self.speed_lbl.setVisible(False)
+        self.speed_slider.setVisible(False)
+
         self.progress_lbl = QLabel("0 / 0", self.bottom_bar)
         self.progress_lbl.setStyleSheet("color: #00F0FF; font-weight: bold;")
 
@@ -288,6 +297,8 @@ class PrompterWindow(QMainWindow):
         self.bottom_layout.addWidget(self.btn_mirror)
         self.bottom_layout.addWidget(self.opacity_lbl)
         self.bottom_layout.addWidget(self.opacity_slider)
+        self.bottom_layout.addWidget(self.speed_lbl)
+        self.bottom_layout.addWidget(self.speed_slider)
         self.bottom_layout.addStretch()
         self.bottom_layout.addWidget(self.progress_lbl)
         self.bottom_layout.addWidget(self.size_grip)
@@ -296,7 +307,7 @@ class PrompterWindow(QMainWindow):
         # so Up/Down arrow keys always control font size
         for w in [self.btn_mode, self.btn_play_pause, self.btn_reset,
                    self.btn_font_minus, self.btn_font_plus, self.btn_mirror,
-                   self.opacity_slider, self.size_grip]:
+                   self.opacity_slider, self.speed_slider, self.size_grip]:
             w.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         # Same for header bar widgets
@@ -565,11 +576,16 @@ class PrompterWindow(QMainWindow):
             self.btn_mode.setStyleSheet("background-color: #A371F7; color: #FFFFFF; font-weight: bold;")
             self.voice_engine.pause()
             self.status_lbl.setText(t("status_manual"))
+            self.speed_lbl.setVisible(True)
+            self.speed_slider.setVisible(True)
+            self._update_speed_label()
         else:
             self.btn_mode.setText(t("mode_voice"))
             self.btn_mode.setStyleSheet("background-color: #00F0FF; color: #0B0E14; font-weight: bold;")
             self.voice_engine.resume()
             self.status_lbl.setText(t("status_waiting"))
+            self.speed_lbl.setVisible(False)
+            self.speed_slider.setVisible(False)
 
     def toggle_play_pause(self):
         self.canvas.is_playing = not self.canvas.is_playing
@@ -601,6 +617,15 @@ class PrompterWindow(QMainWindow):
                 border-radius: 12px;
             }}
         """)
+
+    def _on_speed_change(self, value: int):
+        self.canvas.manual_speed = value * 0.5
+        self._update_speed_label()
+
+    def _update_speed_label(self):
+        t = I18nManager.t
+        val = self.speed_slider.value()
+        self.speed_lbl.setText(f"{t('lbl_speed')} {val}")
 
     def _on_speech_recognized(self, phrase: str):
         if not self.canvas.is_playing or self.canvas.is_manual_mode:
