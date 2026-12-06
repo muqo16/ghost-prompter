@@ -1,6 +1,6 @@
 """
 Script Editor and Prompter Settings Window
-Full Multi-Language Support (Turkish 🇹🇷 & English 🇺🇸)
+Full Multi-Language Support (Turkish & English )
 Ulusoy Digital - Muzaffer Ulusoy Branding
 """
 
@@ -8,14 +8,16 @@ import os
 import webbrowser
 from typing import List, Optional
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QFont, QColor, QIcon, QDesktopServices, QCursor
+from PyQt6.QtGui import QFont, QColor, QIcon, QDesktopServices, QCursor, QKeySequence
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QTextEdit,
     QPushButton, QLabel, QComboBox, QFileDialog,
-    QGroupBox, QTabWidget, QMessageBox, QFrame, QSlider
+    QGroupBox, QTabWidget, QMessageBox, QFrame, QSlider,
+    QKeySequenceEdit, QColorDialog
 )
 from voice_engine import VoiceEngine
 from i18n import I18nManager
+import theme
 
 
 class EditorWindow(QWidget):
@@ -29,91 +31,8 @@ class EditorWindow(QWidget):
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         self.resize(740, 660)
         
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #0B0E14;
-                color: #E6EDF3;
-                font-family: 'Segoe UI', sans-serif;
-            }
-            QTabWidget::pane {
-                border: 1px solid rgba(0, 240, 255, 0.2);
-                background-color: #121722;
-                border-radius: 10px;
-            }
-            QTabBar::tab {
-                background-color: #0B0E14;
-                color: #8B949E;
-                padding: 10px 22px;
-                border-top-left-radius: 8px;
-                border-top-right-radius: 8px;
-                font-weight: bold;
-                font-size: 13px;
-            }
-            QTabBar::tab:selected {
-                background-color: #121722;
-                color: #00F0FF;
-                border-bottom: 3px solid #00F0FF;
-            }
-            QTextEdit {
-                background-color: #0B0E14;
-                border: 1px solid rgba(255, 255, 255, 0.15);
-                border-radius: 8px;
-                padding: 14px;
-                font-size: 15px;
-                color: #F0F6FC;
-                line-height: 1.6;
-            }
-            QTextEdit:focus {
-                border-color: #00F0FF;
-            }
-            QPushButton {
-                background-color: #1C2333;
-                color: #E6EDF3;
-                border: 1px solid rgba(255, 255, 255, 0.14);
-                border-radius: 8px;
-                padding: 8px 16px;
-                font-size: 13px;
-                font-weight: 500;
-            }
-            QPushButton:hover {
-                background-color: #273147;
-                border-color: rgba(0, 240, 255, 0.4);
-            }
-            QPushButton#btnApply {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #00F0FF, stop:1 #0099FF);
-                color: #0B0E14;
-                font-weight: bold;
-                font-size: 14px;
-                padding: 11px 24px;
-                border-radius: 8px;
-                border: none;
-            }
-            QPushButton#btnApply:hover {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #33F3FF, stop:1 #33ADFF);
-            }
-            QComboBox {
-                background-color: #0B0E14;
-                border: 1px solid rgba(255, 255, 255, 0.18);
-                border-radius: 6px;
-                padding: 8px 14px;
-                color: #E6EDF3;
-                font-size: 13px;
-            }
-            QComboBox::drop-down {
-                border: none;
-            }
-            QComboBox QAbstractItemView {
-                background-color: #121722;
-                color: #E6EDF3;
-                selection-background-color: #00F0FF;
-                selection-color: #0B0E14;
-                border: 1px solid rgba(0, 240, 255, 0.3);
-                padding: 4px;
-            }
-            QLabel {
-                color: #8B949E;
-            }
-        """)
+        self.setObjectName("editorWindow")
+        self.setStyleSheet(theme.editor_stylesheet())
 
         self._init_ui()
         self.retranslate_ui()
@@ -126,49 +45,28 @@ class EditorWindow(QWidget):
 
         # Brand Banner
         brand_frame = QFrame(self)
-        brand_frame.setStyleSheet("""
-            QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #121722, stop:1 #1A2234);
-                border: 1px solid rgba(0, 240, 255, 0.25);
-                border-radius: 10px;
-                padding: 4px;
-            }
-        """)
+        brand_frame.setObjectName("brandBar")
         brand_layout = QHBoxLayout(brand_frame)
         brand_layout.setContentsMargins(14, 8, 14, 8)
 
         self.lbl_brand = QLabel(brand_frame)
-        self.lbl_brand.setStyleSheet("font-size: 14px; color: #00F0FF;")
+        self.lbl_brand.setObjectName("brandTitle")
 
         # Language Selector Button in Banner
         self.combo_ui_lang = QComboBox(brand_frame)
-        self.combo_ui_lang.addItem("🇹🇷 Türkçe", "tr")
-        self.combo_ui_lang.addItem("🇺🇸 English", "en")
+        self.combo_ui_lang.addItem("Türkçe", "tr")
+        self.combo_ui_lang.addItem("English", "en")
         self.combo_ui_lang.currentIndexChanged.connect(self._on_ui_lang_changed)
         self.combo_ui_lang.setFixedWidth(130)
 
-        btn_website = QPushButton("🌐 ulusoydigital.com", brand_frame)
-        btn_website.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_website.setStyleSheet("""
-            QPushButton {
-                background: rgba(0, 240, 255, 0.1);
-                color: #00F0FF;
-                border: 1px solid rgba(0, 240, 255, 0.3);
-                border-radius: 6px;
-                padding: 4px 12px;
-                font-size: 12px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background: rgba(0, 240, 255, 0.25);
-            }
-        """)
-        btn_website.clicked.connect(lambda: webbrowser.open("https://ulusoydigital.com"))
+        self.btn_website = QPushButton("ulusoydigital.com", self)
+        self.btn_website.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_website.setObjectName("siteLink")
+        self.btn_website.clicked.connect(lambda: webbrowser.open("https://ulusoydigital.com"))
 
         brand_layout.addWidget(self.lbl_brand)
         brand_layout.addStretch()
         brand_layout.addWidget(self.combo_ui_lang)
-        brand_layout.addWidget(btn_website)
         main_layout.addWidget(brand_frame)
 
         # Tabs
@@ -202,13 +100,13 @@ class EditorWindow(QWidget):
 
         stats_bar = QHBoxLayout()
         self.lbl_word_count = QLabel(self.tab_editor)
-        self.lbl_word_count.setStyleSheet("color: #C9D1D9; font-weight: 500;")
+        self.lbl_word_count.setProperty("role", "strong")
         
         self.lbl_char_count = QLabel(self.tab_editor)
-        self.lbl_char_count.setStyleSheet("color: #8B949E;")
+        self.lbl_char_count.setProperty("role", "")
 
         self.lbl_est_time = QLabel(self.tab_editor)
-        self.lbl_est_time.setStyleSheet("color: #00F0FF; font-weight: bold; font-size: 13px;")
+        self.lbl_est_time.setProperty("role", "accent")
 
         stats_bar.addWidget(self.lbl_word_count)
         stats_bar.addWidget(QLabel("•"))
@@ -228,17 +126,16 @@ class EditorWindow(QWidget):
         settings_layout.setSpacing(18)
 
         self.group_voice = QGroupBox(self.tab_settings)
-        self.group_voice.setStyleSheet("QGroupBox { font-weight: bold; color: #00F0FF; font-size: 13px; }")
         gv_layout = QVBoxLayout(self.group_voice)
         gv_layout.setContentsMargins(14, 18, 14, 14)
         gv_layout.setSpacing(12)
 
         row_lang = QHBoxLayout()
         self.lbl_lang = QLabel(self.group_voice)
-        self.lbl_lang.setStyleSheet("color: #E6EDF3; font-weight: 500;")
+        self.lbl_lang.setProperty("role", "strong")
         self.combo_lang = QComboBox(self.group_voice)
-        self.combo_lang.addItem("🇹🇷 Türkçe (Turkish - tr)", "tr-TR")
-        self.combo_lang.addItem("🇺🇸 English (en-us)", "en-US")
+        self.combo_lang.addItem("Türkçe (Turkish - tr)", "tr-TR")
+        self.combo_lang.addItem("English (en-us)", "en-US")
         self.combo_lang.currentIndexChanged.connect(self._on_lang_changed)
         row_lang.addWidget(self.lbl_lang)
         row_lang.addWidget(self.combo_lang, 1)
@@ -246,7 +143,7 @@ class EditorWindow(QWidget):
 
         row_mic = QHBoxLayout()
         self.lbl_mic = QLabel(self.group_voice)
-        self.lbl_mic.setStyleSheet("color: #E6EDF3; font-weight: 500;")
+        self.lbl_mic.setProperty("role", "strong")
         self.combo_mic = QComboBox(self.group_voice)
         self._populate_microphones()
         self.combo_mic.currentIndexChanged.connect(self._on_mic_changed)
@@ -261,27 +158,91 @@ class EditorWindow(QWidget):
         settings_layout.addWidget(self.group_voice)
 
         self.group_theme = QGroupBox(self.tab_settings)
-        self.group_theme.setStyleSheet("QGroupBox { font-weight: bold; color: #00F0FF; font-size: 13px; }")
         gt_layout = QVBoxLayout(self.group_theme)
         gt_layout.setContentsMargins(14, 18, 14, 14)
         gt_layout.setSpacing(12)
 
         row_theme = QHBoxLayout()
         self.lbl_theme = QLabel(self.group_theme)
-        self.lbl_theme.setStyleSheet("color: #E6EDF3; font-weight: 500;")
+        self.lbl_theme.setProperty("role", "strong")
         self.combo_theme = QComboBox(self.group_theme)
         row_theme.addWidget(self.lbl_theme)
         row_theme.addWidget(self.combo_theme, 1)
         gt_layout.addLayout(row_theme)
 
         settings_layout.addWidget(self.group_theme)
+
+        # Font, spacing, margin, custom colour and click-through hotkey
+        self._custom_color = None
+        self.group_look = QGroupBox(self.tab_settings)
+        gl_layout = QVBoxLayout(self.group_look)
+        gl_layout.setContentsMargins(14, 18, 14, 14)
+        gl_layout.setSpacing(12)
+
+        row_font = QHBoxLayout()
+        self.lbl_font = QLabel(self.group_look)
+        self.lbl_font.setProperty("role", "strong")
+        self.combo_font = QComboBox(self.group_look)
+        for name in ("Segoe UI", "Arial", "Calibri", "Verdana", "Tahoma", "Georgia", "Consolas"):
+            self.combo_font.addItem(name, name)
+        row_font.addWidget(self.lbl_font)
+        row_font.addWidget(self.combo_font, 1)
+        gl_layout.addLayout(row_font)
+
+        row_sp = QHBoxLayout()
+        self.lbl_spacing = QLabel(self.group_look)
+        self.lbl_spacing.setProperty("role", "strong")
+        self.slider_spacing = QSlider(Qt.Orientation.Horizontal, self.group_look)
+        self.slider_spacing.setRange(100, 250)
+        self.lbl_spacing_val = QLabel(self.group_look)
+        self.lbl_spacing_val.setMinimumWidth(40)
+        self.slider_spacing.valueChanged.connect(lambda v: self.lbl_spacing_val.setText(f"{v / 100:.2f}"))
+        row_sp.addWidget(self.lbl_spacing)
+        row_sp.addWidget(self.slider_spacing, 1)
+        row_sp.addWidget(self.lbl_spacing_val)
+        gl_layout.addLayout(row_sp)
+
+        row_mg = QHBoxLayout()
+        self.lbl_margin = QLabel(self.group_look)
+        self.lbl_margin.setProperty("role", "strong")
+        self.slider_margin = QSlider(Qt.Orientation.Horizontal, self.group_look)
+        self.slider_margin.setRange(10, 120)
+        self.lbl_margin_val = QLabel(self.group_look)
+        self.lbl_margin_val.setMinimumWidth(40)
+        self.slider_margin.valueChanged.connect(lambda v: self.lbl_margin_val.setText(f"{v} px"))
+        row_mg.addWidget(self.lbl_margin)
+        row_mg.addWidget(self.slider_margin, 1)
+        row_mg.addWidget(self.lbl_margin_val)
+        gl_layout.addLayout(row_mg)
+
+        row_color = QHBoxLayout()
+        self.btn_pick_color = QPushButton(self.group_look)
+        self.btn_pick_color.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_pick_color.clicked.connect(self._pick_color)
+        self.color_swatch = QLabel(self.group_look)
+        self.color_swatch.setFixedSize(24, 24)
+        row_color.addWidget(self.btn_pick_color)
+        row_color.addWidget(self.color_swatch)
+        row_color.addStretch()
+        gl_layout.addLayout(row_color)
+
+        row_hk = QHBoxLayout()
+        self.lbl_hotkey = QLabel(self.group_look)
+        self.lbl_hotkey.setProperty("role", "strong")
+        self.key_edit = QKeySequenceEdit(self.group_look)
+        self.key_edit.setMaximumSequenceLength(1)
+        row_hk.addWidget(self.lbl_hotkey)
+        row_hk.addWidget(self.key_edit, 1)
+        gl_layout.addLayout(row_hk)
+
+        settings_layout.addWidget(self.group_look)
         settings_layout.addStretch()
 
         self.tabs.addTab(self.tab_settings, "")
 
         btn_layout = QHBoxLayout()
         self.lbl_footer = QLabel(self)
-        self.lbl_footer.setStyleSheet("color: #6E7681; font-size: 11px;")
+        self.lbl_footer.setProperty("role", "footer")
 
         self.btn_apply = QPushButton(self)
         self.btn_apply.setObjectName("btnApply")
@@ -291,6 +252,8 @@ class EditorWindow(QWidget):
         btn_layout.addWidget(self.lbl_footer)
         btn_layout.addStretch()
         btn_layout.addWidget(self.btn_apply)
+        btn_layout.addSpacing(14)
+        btn_layout.addWidget(self.btn_website)
 
         main_layout.addWidget(self.tabs, 1)
         main_layout.addLayout(btn_layout)
@@ -314,6 +277,12 @@ class EditorWindow(QWidget):
         self.btn_refresh_mic.setText(t("btn_refresh_mic"))
         
         self.group_theme.setTitle(t("group_theme"))
+        self.group_look.setTitle(t("group_look"))
+        self.lbl_font.setText(t("lbl_font"))
+        self.lbl_spacing.setText(t("lbl_spacing"))
+        self.lbl_margin.setText(t("lbl_margin"))
+        self.lbl_hotkey.setText(t("lbl_hotkey"))
+        self.btn_pick_color.setText(t("btn_pick_color"))
         self.lbl_theme.setText(t("lbl_theme"))
         
         self.lbl_footer.setText(t("footer_text"))
@@ -326,6 +295,7 @@ class EditorWindow(QWidget):
         self.combo_theme.addItem(t("theme_gold"), "Gold")
         self.combo_theme.addItem(t("theme_emerald"), "Emerald")
         self.combo_theme.addItem(t("theme_white"), "Classic White")
+        self.combo_theme.addItem(t("theme_custom"), "Custom")
         self.combo_theme.setCurrentIndex(cur_theme_idx)
         
         # Repopulate Sample Scripts
@@ -349,20 +319,30 @@ class EditorWindow(QWidget):
         lang = self.combo_ui_lang.currentData()
         I18nManager.set_language(lang)
         
-        # Automatically update voice engine language
+        # Sync voice language dropdown without firing a duplicate restart;
+        # PrompterWindow.set_language() updates the voice engine once.
+        self.combo_lang.blockSignals(True)
         if lang == "en":
             self.combo_lang.setCurrentIndex(1)  # en-US
         else:
             self.combo_lang.setCurrentIndex(0)  # tr-TR
+        self.combo_lang.blockSignals(False)
             
         self.retranslate_ui()
         self.ui_language_changed.emit(lang)
 
     def set_active_language(self, lang_code: str):
+        self.combo_ui_lang.blockSignals(True)
+        self.combo_lang.blockSignals(True)
         if lang_code == "en":
             self.combo_ui_lang.setCurrentIndex(1)
+            self.combo_lang.setCurrentIndex(1)
         else:
             self.combo_ui_lang.setCurrentIndex(0)
+            self.combo_lang.setCurrentIndex(0)
+        self.combo_ui_lang.blockSignals(False)
+        self.combo_lang.blockSignals(False)
+        self.retranslate_ui()
 
     def _populate_microphones(self):
         self.combo_mic.clear()
@@ -416,6 +396,35 @@ class EditorWindow(QWidget):
             except Exception as e:
                 QMessageBox.warning(self, "Error", f"Could not save: {e}")
 
+    def load_settings(self, S: dict):
+        """Fills the look and hotkey controls from saved settings."""
+        self.combo_font.setCurrentIndex(max(0, self.combo_font.findData(S["font_family"])))
+        self.slider_spacing.setValue(int(round(float(S["line_spacing"]) * 100)))
+        self.slider_margin.setValue(int(S["side_margin"]))
+        self._custom_color = S.get("custom_color")
+        self._refresh_swatch()
+        self.key_edit.setKeySequence(QKeySequence(S["click_through_hotkey"]))
+        idx = self.combo_theme.findData(S["theme"])
+        if idx >= 0:
+            self.combo_theme.setCurrentIndex(idx)
+
+    def _refresh_swatch(self):
+        if self._custom_color:
+            self.color_swatch.setStyleSheet(
+                f"background: {self._custom_color}; border-radius: 6px; border: 1px solid rgba(255,255,255,0.35);")
+        else:
+            self.color_swatch.setStyleSheet("background: transparent; border: 1px dashed rgba(255,255,255,0.25); border-radius: 6px;")
+
+    def _pick_color(self):
+        initial = QColor(self._custom_color) if self._custom_color else QColor(theme.ACCENT)
+        color = QColorDialog.getColor(initial, self, I18nManager.t("btn_pick_color"))
+        if color.isValid():
+            self._custom_color = color.name()
+            self._refresh_swatch()
+            idx = self.combo_theme.findData("Custom")
+            if idx >= 0:
+                self.combo_theme.setCurrentIndex(idx)
+
     def _on_lang_changed(self):
         lang_code = self.combo_lang.currentData()
         self.voice_engine.set_language(lang_code)
@@ -430,9 +439,14 @@ class EditorWindow(QWidget):
             QMessageBox.warning(self, "Warning", I18nManager.t("warn_empty"))
             return
 
-        selected_theme = self.combo_theme.currentData() or "Cyan"
+        hotkey = self.key_edit.keySequence().toString(QKeySequence.SequenceFormat.PortableText) or "F8"
         settings = {
-            "theme": selected_theme
+            "theme": self.combo_theme.currentData() or "Cyan",
+            "custom_color": self._custom_color,
+            "font_family": self.combo_font.currentData(),
+            "line_spacing": self.slider_spacing.value() / 100.0,
+            "side_margin": self.slider_margin.value(),
+            "click_through_hotkey": hotkey,
         }
         self.settings_changed.emit(settings)
         self.script_applied.emit(text)

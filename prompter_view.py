@@ -25,7 +25,9 @@ class PrompterCanvas(QWidget):
         # Display settings
         self.font_family = "Segoe UI"
         self.font_size = 32
+        self._font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
         self.line_spacing = 1.45
+        self.margin_x = 30.0
         self.mirror_h = False
         self.mirror_v = False
         self.show_eyeline = True
@@ -83,7 +85,33 @@ class PrompterCanvas(QWidget):
 
     def set_font_size(self, size: int):
         self.font_size = max(18, min(76, size))
+        self._font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
         self.recompute_layout()
+        self.update()
+
+    def set_font_family(self, name: str):
+        self.font_family = name or "Segoe UI"
+        self._font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
+        self.recompute_layout()
+        self.update()
+
+    def set_line_spacing(self, value: float):
+        self.line_spacing = max(1.0, min(2.5, float(value)))
+        self.recompute_layout()
+        self.update()
+
+    def set_margin(self, px: float):
+        self.margin_x = max(10.0, min(160.0, float(px)))
+        self.recompute_layout()
+        self.update()
+
+    def set_custom_color(self, hex_color: str):
+        c = QColor(hex_color)
+        if not c.isValid():
+            return
+        self.color_active = QColor(c.red(), c.green(), c.blue(), 255)
+        self.color_active_bg = QColor(c.red(), c.green(), c.blue(), 60)
+        self.color_eyeline = QColor(c.red(), c.green(), c.blue(), 140)
         self.update()
 
     def set_bg_opacity(self, alpha_percent: int):
@@ -103,10 +131,10 @@ class PrompterCanvas(QWidget):
             self.total_content_height = 0
             return
 
-        font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
+        font = self._font
         fm = QFontMetrics(font)
         
-        margin_x = 30.0
+        margin_x = self.margin_x
         margin_y = 45.0
         usable_width = max(180.0, float(self.width()) - (margin_x * 2))
         
@@ -205,8 +233,7 @@ class PrompterCanvas(QWidget):
             painter.drawLine(QPointF(10, eyeline_y), QPointF(self.width() - 10, eyeline_y))
 
         # 3. Metin Çizimi (Yüksek Kontrast & Gölgelendirme)
-        font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
-        painter.setFont(font)
+        painter.setFont(self._font)
         
         cur_idx = self.matcher.current_index
         view_top = self.current_scroll_y - 80
@@ -250,11 +277,17 @@ class PrompterCanvas(QWidget):
         if self.mirror_h or self.mirror_v:
             painter.restore()
 
+    def map_click_to_doc(self, x: float, y: float) -> Tuple[float, float]:
+        """Maps widget click coordinates into document space, accounting for mirror mode."""
+        doc_x = (self.width() - x) if self.mirror_h else x
+        view_y = (self.height() - y) if self.mirror_v else y
+        doc_y = view_y + self.current_scroll_y
+        return doc_x, doc_y
+
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.MouseButton.LeftButton:
             click_pos = event.position()
-            doc_x = click_pos.x()
-            doc_y = click_pos.y() + self.current_scroll_y
+            doc_x, doc_y = self.map_click_to_doc(click_pos.x(), click_pos.y())
             
             for token_idx, rect in self.token_rects:
                 if rect.contains(doc_x, doc_y):

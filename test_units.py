@@ -4,7 +4,8 @@ Unit tests for Rock-Solid WordMatcher and Anti-Jump mechanics
 
 import sys
 import unittest
-from word_matcher import WordMatcher, normalize_turkish, levenshtein_similarity
+from word_matcher import WordMatcher, normalize_turkish, levenshtein_similarity, COMMON_STOP_WORDS
+from i18n import I18nManager
 import stealth
 
 
@@ -58,6 +59,42 @@ class TestPrompterCore(unittest.TestCase):
         self.assertEqual(
             matcher.match_spoken_phrase("bir iki üç dört bes altı"), 5
         )
+
+    def test_stop_words_are_normalized(self):
+        for word in COMMON_STOP_WORDS:
+            self.assertEqual(word, normalize_turkish(word))
+
+    def test_stop_words_do_not_jump_ahead(self):
+        tr_matcher = WordMatcher("merhaba arkadaslar bugun cok guzel bir gun")
+        # "çok" is at index 3; saying it alone at cursor 0 must not jump ahead.
+        self.assertIsNone(tr_matcher.match_spoken_phrase("çok"))
+        self.assertEqual(tr_matcher.current_index, 0)
+        # When cursor is right on "çok" (index 3), exact match should advance.
+        tr_matcher.set_index(3)
+        self.assertEqual(tr_matcher.match_spoken_phrase("çok"), 3)
+
+        en_matcher = WordMatcher("hello everyone today the weather is great")
+        self.assertIsNone(en_matcher.match_spoken_phrase("the"))
+        self.assertEqual(en_matcher.current_index, 0)
+
+    def test_i18n_voice_status_keys(self):
+        required_keys = [
+            "status_loading_model",
+            "status_model_error",
+            "status_mic_error",
+            "status_mic_failed",
+            "status_next_word",
+        ]
+        prev_lang = I18nManager.get_language()
+        try:
+            for lang in ("tr", "en"):
+                I18nManager.set_language(lang)
+                for key in required_keys:
+                    val = I18nManager.t(key)
+                    self.assertNotEqual(val, key)
+                    self.assertTrue(len(val) > 0)
+        finally:
+            I18nManager.set_language(prev_lang)
 
     def test_stealth_support(self):
         supported = stealth.is_stealth_supported()

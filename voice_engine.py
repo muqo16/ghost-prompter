@@ -11,8 +11,10 @@ import queue
 import threading
 from typing import Optional, List
 import sounddevice as sd
+from array import array
 import vosk
 from PyQt6.QtCore import QObject, pyqtSignal
+from i18n import I18nManager
 
 
 # Disable Vosk verbose C logs
@@ -51,6 +53,7 @@ class VoiceEngineSignals(QObject):
     recognition_latency = pyqtSignal(int)   # Decoder response time for the latest audio frame, in ms
     status_changed = pyqtSignal(str)         # Status text
     error_occurred = pyqtSignal(str)         # Error message
+    level = pyqtSignal(int)                  # Microphone level 0-100
 
 
 class VoiceEngine:
@@ -90,7 +93,7 @@ class VoiceEngine:
             return VoiceEngine._models_cache[target_lang]
 
         try:
-            self.signals.status_changed.emit("⚙️ Yerel ses modeli hazırlanıyor...")
+            self.signals.status_changed.emit(I18nManager.t("status_loading_model"))
             model = vosk.Model(lang=target_lang)
             VoiceEngine._models_cache[target_lang] = model
             return model
@@ -114,12 +117,16 @@ class VoiceEngine:
             return []
 
     def set_language(self, language: str):
+        if not language or language == self.language:
+            return
         self.language = language
         if self.is_running:
             self.stop()
             self.start()
 
     def set_mic_device(self, device_index: Optional[int]):
+        if device_index == self.mic_device_index:
+            return
         self.mic_device_index = device_index
         if self.is_running:
             self.stop()
@@ -137,12 +144,12 @@ class VoiceEngine:
 
     def pause(self):
         self.is_paused = True
-        self.signals.status_changed.emit("⏸️ Ses takibi duraklatıldı")
+        self.signals.status_changed.emit(I18nManager.t("status_paused"))
 
     def resume(self):
         self.is_paused = False
         self._last_partial = ""
-        self.signals.status_changed.emit("🎤 Canlı ses takibi aktif...")
+        self.signals.status_changed.emit(I18nManager.t("status_listening"))
 
     def stop(self):
         self.is_running = False
@@ -150,11 +157,18 @@ class VoiceEngine:
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=1.0)
         self._thread = None
-        self.signals.status_changed.emit("⏹️ Ses takibi kapalı")
+        self.signals.status_changed.emit(I18nManager.t("status_stopped"))
 
     def _audio_callback(self, indata, frames, time_info, status):
         """Ultra-fast 50ms audio chunk capture."""
         if status:
+            pass
+        try:
+            samples = array("h")
+            samples.frombytes(bytes(indata))
+            peak = max((abs(v) for v in samples), default=0)
+            self.signals.level.emit(min(100, peak * 100 // 6000))
+        except Exception:
             pass
         if self.is_running and not self.is_paused:
             try:
@@ -177,7 +191,7 @@ class VoiceEngine:
         try:
             self.vosk_model = self._get_or_load_model(self.language)
             if not self.vosk_model:
-                self.signals.error_occurred.emit("Ses modeli yüklenemedi")
+                self.signals.error_occurred.emit(I18nManager.t("status_model_error"))
                 return
 
             self.recognizer = vosk.KaldiRecognizer(self.vosk_model, self.sample_rate)
@@ -195,7 +209,7 @@ class VoiceEngine:
                 channels=1,
                 callback=self._audio_callback
             ):
-                self.signals.status_changed.emit("🎤 Konuşmanız canlı dinleniyor (Sıfır Gecikme)...")
+                self.signals.status_changed.emit(I18nManager.t("status_listening"))
 
                 while self.is_running and not self._stop_event.is_set():
                     try:
@@ -230,8 +244,8 @@ class VoiceEngine:
                             self.signals.speech_detected.emit(partial)
 
         except Exception as e:
-            err_msg = f"Mikrofon akış hatası: {e}"
+            err_msg = f"{I18nManager.t('status_mic_error')}: {e}"
             print(f"[VoiceEngine] {err_msg}")
             self.signals.error_occurred.emit(err_msg)
-            self.signals.status_changed.emit("❌ Mikrofon başlatılamadı")
+            self.signals.status_changed.emit(I18nManager.t("status_mic_failed"))
             self.is_running = False

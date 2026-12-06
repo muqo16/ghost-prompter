@@ -1,94 +1,137 @@
-# 👻 GhostPrompter
+# GhostPrompter
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Author-Muzaffer%20Ulusoy-00F0FF?style=for-the-badge" alt="Author">
-  <img src="https://img.shields.io/badge/Brand-Ulusoy%20Digital-7928CA?style=for-the-badge" alt="Brand">
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=for-the-badge&logo=windows" alt="Platform">
-  <img src="https://img.shields.io/badge/Language-English%20%2F%20T%C3%BCrk%C3%A7e-success?style=for-the-badge" alt="Language">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License">
-</p>
+A voice-activated teleprompter for Windows that follows your speech word by word and stays invisible to screen recorders.
 
-<p align="center">
-  <b>🎙️ Next-Gen Voice-Activated & Screen-Recorder-Invisible Teleprompter for Windows.</b><br>
-  <i>Follows your speech word-by-word with zero latency (sub-30ms) while remaining 100% invisible in screen recordings (OBS, Loom, Zoom, Teams, Camtasia, Windows Game Bar).</i>
-</p>
-
-<p align="center">
-  🌐 <b>Website:</b> <a href="https://ulusoydigital.com">ulusoydigital.com</a> &nbsp;|&nbsp; 
-  👤 <b>Developer:</b> <a href="https://github.com/muqo16">Muzaffer Ulusoy (@muqo16)</a>
-</p>
+Ulusoy Digital · Developer: Muzaffer Ulusoy · [ulusoydigital.com](https://ulusoydigital.com) · License: MIT
 
 ---
 
-## 🌍 Language / Dil Seçimi
-* [English (Global)](#-english-documentation)
-* [Türkçe (Dokümantasyon)](#-türkçe-dokümantasyon)
+## English
+
+### Version 2.0 — What's new
+
+- **Screen-recording invisibility** through the Windows `SetWindowDisplayAffinity` API. You see the prompter, OBS, Zoom, Teams, Loom and the Windows recorder do not.
+- **Offline voice tracking** with the Vosk engine (English and Turkish). The next word is highlighted as you speak.
+- **Click-through mode** (F8, or Ctrl+Shift+F8 as a fallback). Click the apps behind the prompter while it keeps tracking your voice. The hotkey can be changed in the editor.
+- **Settings are saved** between launches: theme, font, size, speed, opacity, mirror mode, window position and last script.
+- **Look & feel options**: font family, line spacing, side margin, and a custom highlight colour.
+- **Microphone level meter** in the control bar, so you can see whether your voice is being picked up.
+- **System tray**: closing the window hides it next to the clock. Use the tray menu to show it, restart from the top, or toggle click-through.
+- **Auto-hide controls**: the header and control bar fade out while the script scrolls, and come back when you move the mouse or press a key.
+- **Single instance**: a second copy cannot start and fight over the global hotkey.
+- **Welcome guide**: a one-time list of shortcuts on first launch.
+- **Vector icons** and a clean interface with no emoji.
+
+### Requirements
+
+- Windows 10 (version 2004 or later) or Windows 11
+- Python 3.10 or newer
+- A microphone
+
+Install the dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+The first time you choose a language, Vosk downloads its speech model. This needs an internet connection once.
+
+### Running
+
+Double-click `run.bat`. To close the running prompter, use `kapat.bat`.
+
+Or run it from a console to see any error messages:
+
+```powershell
+python main.py
+```
+
+### Keyboard shortcuts
+
+| Key | Action |
+| :--- | :--- |
+| Space | Play / pause |
+| F8 (or Ctrl+Shift+F8) | Toggle click-through mode |
+| R | Reset to the beginning |
+| G | Toggle stealth (screen-recording invisibility) |
+| M | Mirror (for beam-splitter glass) |
+| Up / Down | Increase / decrease font size |
+| Left / Right | Step one word back / forward |
+| Click a word | Jump to that word |
+| Esc | Minimize |
+| F11 | Maximize / restore |
+| Ctrl+0 | Restore a comfortable window size |
+
+### Settings and data
+
+Settings are stored in `%APPDATA%\GhostPrompter\settings.json`. Delete this file to return to the defaults.
+
+### License
+
+MIT. See [LICENSE](LICENSE).
 
 ---
 
-# 🇺🇸 English Documentation
+## Türkçe
 
-### ✨ Key Features
+### Sürüm 2.0 — Yenilikler
 
-- **🛡️ 100% Stealth Mode (Invisible to Screen Recorders)**:
-  - Powered by Windows Native `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE = 0x11)` API.
-  - Visible and crystal-clear on your physical monitor, but **OBS Studio, Loom, Zoom screen share, MS Teams, and Windows Screen Recorder** completely ignore the window (capturing whatever is behind it).
-- **⚡ Sub-30ms Zero-Latency Voice Tracking**:
-  - Powered by local offline neural Vosk engine (supports English & Turkish).
-  - Processes 20 ms audio frames locally and measures decoder response in milliseconds.
-  - Marks each spoken word as read and immediately highlights the next word, karaoke-style.
-- **🖱️ Click-Through Mode (F8 Key)**:
-  - Toggle mouse transparency with a single key. Click links, buttons, and navigate websites/apps directly behind the prompter while it floats on top and tracks your voice!
-- **📏 Slim Camera Bar Preset**:
-  - Dock prompter horizontally right under your webcam to maintain direct camera eye contact while leaving 85% of your screen open for your browser or slide deck.
-- **🪞 100% Transparent Glass & Mirror Mode**:
-  - Adjustable 0% to 100% background transparency. Full support for beam-splitter physical prompter glass (`M` key).
+- **Ekran kaydında görünmezlik**: Windows `SetWindowDisplayAffinity` API'si ile prompter ekranda sizin için görünür kalır, OBS, Zoom, Teams, Loom ve Windows kayıt aracında ise görünmez.
+- **Çevrimdışı ses takibi**: Vosk motoru ile Türkçe ve İngilizce. Konuştukça sıradaki kelime vurgulanır.
+- **Tıklama modu** (F8, yedek olarak Ctrl+Shift+F8): Prompter açıkken arkadaki uygulamalara tıklayabilirsiniz, ses takibi çalışmaya devam eder. Kısayol editörden değiştirilebilir.
+- **Ayarlar kaydedilir**: tema, yazı tipi, boyut, hız, opaklık, ayna modu, pencere konumu ve son metin bir sonraki açılışta hazırdır.
+- **Görünüm seçenekleri**: yazı tipi, satır aralığı, kenar boşluğu ve kendi vurgu renginiz.
+- **Mikrofon seviye göstergesi**: Ses algılanıyor mu, alt çubuktan görebilirsiniz.
+- **Sistem tepsisi**: Pencereyi kapattığınızda saatin yanındaki tepsiye iner. Tepsi menüsünden göstererek, başa sararak veya tıklama modunu açıp kapatarak kontrol edebilirsiniz.
+- **Otomatik gizlenen kontroller**: Metin akarken üst ve alt çubuk gizlenir, fareyi oynatınca veya bir tuşa basınca geri gelir.
+- **Tek kopya**: İkinci bir kopya açılamaz, böylece genel kısayolu başka bir kopya ele geçiremez.
+- **Karşılama rehberi**: İlk açılışta kısayolları anlatan tek seferlik bir pencere.
+- **Vektör ikonlar** ve emojisiz, sade arayüz.
 
-### 🚀 Quick Start
-1. Double-click **`run.bat`** to start GhostPrompter immediately.
-2. Click the **`🇹🇷 TR / 🇺🇸 EN`** button on the top header to switch language.
+### Gereksinimler
 
----
+- Windows 10 (2004 sürümü veya sonrası) ya da Windows 11
+- Python 3.10 veya üzeri
+- Bir mikrofon
 
-# 🇹🇷 Türkçe Dokümantasyon
+Bağımlılıkları kurun:
 
-### ✨ Temel Özellikler
+```powershell
+pip install -r requirements.txt
+```
 
-- **🛡️ %100 Hayalet Modu (Ekran Kaydedicilerde Görünmezlik)**:
-  - Windows yerel `SetWindowDisplayAffinity(0x11)` API'si ile çalışır.
-  - Siz monitörünüzde net görürken; **OBS Studio, Loom, Zoom, Teams ve Windows Ekran Kaydı** prompterı tamamen yok sayar.
-- **⚡ Sıfır Gecikmeli Yerel Ses Takibi (Sub-30ms Vosk Engine)**:
-  - Tamamen bilgisayarınızda yerel çalışan yapay zeka ile konuştuğunuz kelimeleri 30 milisaniyede yakalar ve parlatır.
-  - 20 ms ses parçalarıyla çalışır; okunan kelimeyi işaretler ve anında sıradaki kelimeye geçer.
-- **🖱️ Arkaya Tıklama Modu (Click-Through - F8 Tuşu)**:
-  - Prompter açıkken arkadaki web sayfalarına, butonlara veya uygulamalara doğrudan tıklayabilirsiniz.
-- **📏 Kamera Çubuğu Modu**:
-  - Prompterı kameranın tam altına ince şerit olarak yerleştirir, ekranın altını tamamen açık bırakır.
-- **🌐 Çift Dil Desteği**:
-  - Tek tıkla Türkçe ve İngilizce arasında anında geçiş yapabilirsiniz.
+Dili ilk kez seçtiğinizde Vosk konuşma modelini indirir. Bunun için bir kez internet bağlantısı gerekir.
 
----
+### Çalıştırma
 
-## ⌨️ Keyboard Shortcuts / Klavye Kısayolları
+`run.bat` dosyasına çift tıklayın. Açık prompteri kapatmak için `kapat.bat` kullanın.
 
-| Shortcut / Kısayol | Function (EN) | İşlev (TR) |
-| :--- | :--- | :--- |
-| **Space / Boşluk** | Play / Pause | Oynat / Duraklat |
-| **F8** | Toggle Click-Through Mode | Arkaya Tıklama Modunu Aç/Kapat |
-| **R** | Reset Script to Beginning | Metni Başa Sar |
-| **G** | Toggle Stealth Mode | Kayıtta Gizlilik Modunu Aç/Kapat |
-| **M** | Flip Horizontal (Mirror Glass) | Ayna Modu (Prompter Camı İçin) |
-| **Up / Down Arrow** | Increase / Decrease Font Size | Font Boyutunu Büyüt / Küçült |
-| **Left / Right Arrow** | Step 1 Word Back / Forward | 1 Kelime Geri / İleri Git |
-| **Left Click (Word)** | Jump directly to clicked word | Tıklanan kelimeye anında zıpla |
-| **Esc** | Minimize to taskbar | Simge durumuna küçült |
-| **Ctrl + 0** | Restore comfortable window size | Rahat pencere boyutuna dön |
+Hata mesajlarını görmek için konsoldan çalıştırabilirsiniz:
 
----
+```powershell
+python main.py
+```
 
-## 👨‍💻 Developer & Brand
+### Klavye kısayolları
 
-* **Developer:** Muzaffer Ulusoy
-* **GitHub Profile:** [@muqo16](https://github.com/muqo16)
-* **Official Website:** [ulusoydigital.com](https://ulusoydigital.com)
-* **License:** [MIT License](LICENSE) (2026 Muzaffer Ulusoy)
+| Tuş | İşlev |
+| :--- | :--- |
+| Boşluk | Oynat / duraklat |
+| F8 (veya Ctrl+Shift+F8) | Tıklama modunu aç / kapat |
+| R | Başa sar |
+| G | Gizlilik modunu aç / kapat (ekran kaydında görünmezlik) |
+| M | Ayna modu (prompter camı için) |
+| Yukarı / Aşağı | Yazı boyutunu büyüt / küçült |
+| Sol / Sağ | Bir kelime geri / ileri |
+| Kelimeye tıklama | O kelimeye atla |
+| Esc | Küçült |
+| F11 | Büyüt / eski boyuta dön |
+| Ctrl+0 | Rahat pencere boyutuna dön |
+
+### Ayarlar ve veriler
+
+Ayarlar `%APPDATA%\GhostPrompter\settings.json` dosyasında saklanır. Varsayılanlara dönmek için bu dosyayı silin.
+
+### Lisans
+
+MIT. Ayrıntılar için [LICENSE](LICENSE).

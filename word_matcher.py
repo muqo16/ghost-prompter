@@ -65,10 +65,14 @@ def levenshtein_similarity(s1: str, s2: str) -> float:
     return 1.0 - (distance / max_len)
 
 
-# Common Turkish stop words that should not trigger distant jumps
+# Common Turkish & English stop words (normalized ASCII) that should not trigger distant jumps
 COMMON_STOP_WORDS = {
-    "ve", "veya", "ile", "bir", "bu", "şu", "o", "de", "da", "ki",
-    "mi", "mu", "mü", "mı", "en", "çok", "daha", "için", "gibi", "kadar"
+    # Turkish (normalized)
+    "ve", "veya", "ile", "bir", "bu", "su", "o", "de", "da", "ki",
+    "mi", "mu", "en", "cok", "daha", "icin", "gibi", "kadar",
+    # English
+    "the", "and", "a", "an", "to", "of", "in", "is", "it", "for",
+    "on", "with", "as", "at", "by", "this", "that", "be", "are", "or"
 }
 
 
@@ -217,7 +221,7 @@ class WordMatcher:
             if not script_clean:
                 continue
             score = score_words(latest_spoken, script_clean)
-            if score >= 1.0 or (
+            if (i == cur and score >= 1.0) or (
                 latest_spoken not in COMMON_STOP_WORDS and score >= 0.76
             ):
                 self.set_index(i)
