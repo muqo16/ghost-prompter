@@ -1,8 +1,24 @@
-# GhostPrompter
+<p align="center">
+  <img src="assets/hero.png" alt="GhostPrompter: teleprompter window and editor" width="100%">
+</p>
 
-A voice-activated teleprompter for Windows that follows your speech word by word and stays invisible to screen recorders.
+<h1 align="center">GhostPrompter</h1>
 
-Ulusoy Digital · Developer: Muzaffer Ulusoy · [ulusoydigital.com](https://ulusoydigital.com) · License: MIT
+<p align="center">
+  <b>A voice-activated teleprompter for Windows that follows your speech word by word and stays invisible to screen recorders.</b><br>
+  <i>Sesle takip eden, ekran kaydında görünmeyen Windows teleprompter'ı.</i>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6" alt="Platform">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python">
+  <img src="https://img.shields.io/badge/languages-English%20%2F%20T%C3%BCrk%C3%A7e-00F0FF" alt="Languages">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
+</p>
+
+<p align="center">
+  Ulusoy Digital · Developer: Muzaffer Ulusoy · <a href="https://ulusoydigital.com">ulusoydigital.com</a>
+</p>
 
 ---
 
